@@ -1,0 +1,222 @@
+{
+ "systems": [
+  {
+   "system": "Pendulum",
+   "law": "d\u00b2\u03b8/dt\u00b2 = \u22129.8 sin \u03b8",
+   "exact": true,
+   "coef_err_pct": 0.10231479868805102,
+   "exact_neural": true,
+   "coef_err_neural": 0.06595582809565302,
+   "r2": 0.9999166683313254,
+   "forecast": 0.0016250393981545913,
+   "forecast_baseline": 1.3225779467769099,
+   "forecast_mlp": 0.0019931538412014003,
+   "ssim": 0.9976826725821746,
+   "seconds": 96.13544535636902,
+   "symmetry": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "system": "Pendulum, large swing",
+   "law": "d\u00b2\u03b8/dt\u00b2 = \u22129.783 sin \u03b8",
+   "exact": true,
+   "coef_err_pct": 0.2746773139767508,
+   "exact_neural": false,
+   "coef_err_neural": 2805.5461925467275,
+   "r2": 0.9887019306959646,
+   "forecast": 0.015659277942869844,
+   "forecast_baseline": 3.661753049597213,
+   "forecast_mlp": 0.0016193737995568813,
+   "ssim": 0.7620478194010886,
+   "seconds": 80.17714524269104,
+   "symmetry": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "system": "Spring-mass",
+   "law": "d\u00b2x/dt\u00b2 = \u22123.983\u00b7x",
+   "exact": true,
+   "coef_err_pct": 0.4322751174342332,
+   "exact_neural": true,
+   "coef_err_neural": 0.4854781030607769,
+   "r2": 0.999941769291517,
+   "forecast": 0.08983304115133554,
+   "forecast_baseline": 2.060572734339176,
+   "forecast_mlp": 0.014869810776141565,
+   "ssim": 0.9914283477946332,
+   "seconds": 78.40898251533508,
+   "symmetry": [
+    true,
+    true,
+    true
+   ]
+  },
+  {
+   "system": "Damped spring",
+   "law": "d\u00b2x/dt\u00b2 = \u22123.997\u00b7x \u2212 0.3837\u00b7\u1e8b",
+   "exact": true,
+   "coef_err_pct": 2.0795256076498556,
+   "exact_neural": true,
+   "coef_err_neural": 1.6455344161671506,
+   "r2": 0.9999189975294593,
+   "forecast": 0.058057653401176065,
+   "forecast_baseline": 1.529438971362411,
+   "forecast_mlp": 0.05511551439561048,
+   "ssim": 0.9900821739186844,
+   "seconds": 79.55831050872803,
+   "symmetry": [
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "system": "Orbit",
+   "law": "d\u00b2x/dt\u00b2 = \u22122.621e+05\u00b7x/r\u00b3; d\u00b2y/dt\u00b2 = \u22122.625e+05\u00b7y/r\u00b3",
+   "exact": true,
+   "coef_err_pct": 0.06438679938487457,
+   "exact_neural": false,
+   "coef_err_neural": null,
+   "r2": 0.9994533638539885,
+   "forecast": 0.004578439456599114,
+   "forecast_baseline": 1.2581276795868166,
+   "forecast_mlp": 0.004073181160949465,
+   "ssim": 0.9533533919602633,
+   "seconds": 85.67777037620544,
+   "symmetry": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "system": "Eccentric orbit",
+   "law": "d\u00b2x/dt\u00b2 = \u22122.62e+05\u00b7x/r\u00b3; d\u00b2y/dt\u00b2 = \u22122.62e+05\u00b7y/r\u00b3",
+   "exact": true,
+   "coef_err_pct": 0.05851459401044479,
+   "exact_neural": false,
+   "coef_err_neural": 1.7650059926203832,
+   "r2": 0.9999325705946746,
+   "forecast": 0.031696928692235345,
+   "forecast_baseline": 1.96905303618524,
+   "forecast_mlp": 0.018959735685580452,
+   "ssim": 0.9561946087827286,
+   "seconds": 86.51940822601318,
+   "symmetry": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "system": "Two bodies",
+   "law": "d\u00b2x\u2081/dt\u00b2 = \u22121.597e+05 (x\u2081\u2212x\u2082)/r\u2081\u2082\u00b3; d\u00b2y\u2081/dt\u00b2 = \u22121.613e+05 (y\u2081\u2212y\u2082)/r\u2081\u2082\u00b3; d\u00b2x\u2082/dt\u00b2 = 2.291e+05 (x\u2081\u2212x\u2082)/r\u2081\u2082\u00b3; d\u00b2y\u2082/dt\u00b2 = 2.27e+05 (y\u2081\u2212y\u2082)/r\u2081\u2082\u00b3",
+   "exact": true,
+   "coef_err_pct": 3.1303610103190205,
+   "exact_neural": false,
+   "coef_err_neural": null,
+   "r2": 0.9993041915109346,
+   "forecast": 0.09806457831487762,
+   "forecast_baseline": 2.2366631342756147,
+   "forecast_mlp": 0.30276477607412683,
+   "ssim": 0.7485609619567791,
+   "seconds": 160.6551296710968,
+   "symmetry": [
+    true,
+    true,
+    true,
+    true,
+    true,
+    true
+   ]
+  }
+ ],
+ "note": "Measured by scripts/run_benchmarks.py on simulated videos with known ground truth (quick effort, CPU). Coefficients are compared in pixel units of the 256-px demo camera. The black box is a small MLP on the same tracked coordinates.",
+ "noise": {
+  "rows": [
+   {
+    "pixel noise sigma (of 255)": 0,
+    "final law: exact terms": true,
+    "final law: g error %": 0.07477299692803349,
+    "neural alone: exact terms": true,
+    "neural alone: g error %": 0.0017281237030615242
+   },
+   {
+    "pixel noise sigma (of 255)": 10,
+    "final law: exact terms": true,
+    "final law: g error %": 0.04361516683556187,
+    "neural alone: exact terms": true,
+    "neural alone: g error %": 0.06017930481597221
+   },
+   {
+    "pixel noise sigma (of 255)": 25,
+    "final law: exact terms": true,
+    "final law: g error %": 0.03022352913980001,
+    "neural alone: exact terms": true,
+    "neural alone: g error %": 0.3961580022508161
+   },
+   {
+    "pixel noise sigma (of 255)": 50,
+    "final law: exact terms": true,
+    "final law: g error %": 0.231882316456495,
+    "neural alone: exact terms": true,
+    "neural alone: g error %": 0.07069291258847535
+   }
+  ]
+ },
+ "baselines": {
+  "rows": [
+   {
+    "Model": "Symbolic law (this project)",
+    "Parameters": 13,
+    "Error, motion like training": 0.255,
+    "Error, larger swings than training": 2.445,
+    "Train time (s)": 135
+   },
+   {
+    "Model": "Neural ODE (black box)",
+    "Parameters": 4417,
+    "Error, motion like training": 0.055,
+    "Error, larger swings than training": 0.784,
+    "Train time (s)": 135
+   },
+   {
+    "Model": "Hamiltonian NN",
+    "Parameters": 4417,
+    "Error, motion like training": 0.24,
+    "Error, larger swings than training": 1.479,
+    "Train time (s)": 145
+   }
+  ],
+  "note": "Inside the network, on simulated pendulum video, with short (900-step) CPU training. Relative error of the learned latent dynamics integrated from the true starting state. At this budget the black-box Neural ODE fits better than the 13-parameter symbolic latent law; the advantage of the symbolic route is the exact, interpretable equation (tables above) and extrapolation when the law is identifiable (orbit case)."
+ },
+ "extrapolation": {
+  "rows": [
+   {
+    "case": "Pendulum: train on 0.4 rad swing, test on 2.3 rad",
+    "law": "d\u00b2\u03b8/dt\u00b2 = \u22129.605\u00b7\u03b8",
+    "law_error": 1.1553375753491164,
+    "black_box_error": 1.1079271958755503
+   },
+   {
+    "case": "Orbit: train on near-circular, test on eccentric",
+    "law": "d\u00b2x/dt\u00b2 = \u22121\u00b7x/r\u00b3 ; d\u00b2y/dt\u00b2 = \u22121\u00b7y/r\u00b3",
+    "law_error": 0.0006197068027115092,
+    "black_box_error": 2.4020611793364064
+   }
+  ],
+  "note": "Errors are relative to the size of the motion over 10 s. Both models see the same training motion; the test motion starts somewhere they have never been."
+ }
+}

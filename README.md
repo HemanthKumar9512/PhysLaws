@@ -1,131 +1,231 @@
-# Physical Laws from Video
+<div align="center">
 
-Upload a video of a moving object. The program tracks it, learns the variables that describe the motion,
-and writes the governing equation. It then checks that equation against symmetry, conservation and
-prediction tests and explains the physics in plain terms.
+# ⚛️ PhysLaws
 
-*CSA4707 Deep Learning. Project: Discovering Interpretable Physical Laws from Raw Video, Symmetry-Constrained Neural Discovery of Governing Equations for Multi-Object Dynamics.*
+### *Discover Governing Physical Equations from Raw Video*
+
+[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=for-the-badge&logo=python&logoColor=white)](https://python.org)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Server-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com)
+[![Deep Learning](https://img.shields.io/badge/Deep%20Learning-Neural%20ODE-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)]()
+[![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)]()
+
+<br/>
+
+> **Upload a video of a moving object — PhysLaws tracks it, learns the governing equation,  
+> and explains the physics in plain terms. No labels. No prior knowledge. Just video.**
+
+<br/>
 
 ---
 
-## 1. Install and run (about 5 minutes)
+</div>
 
-You need **Python 3.10 or newer** and about 2 GB of free disk space. A GPU is not required.
+## 🌟 What It Does
+
+```
+📹 Raw Video  →  🎯 Object Tracking  →  🧠 Neural Discovery  →  📐 Physical Equation
+```
+
+PhysLaws combines a **spatial-broadcast neural ODE** with **classical sparse regression** to:
+
+| Step | What Happens |
+|------|-------------|
+| 🎥 **Perceive** | CNN encoders map each object frame to compact latent variables |
+| ⚙️ **Dynamics** | Differentiable RK4 integrator learns `q̈ = Θ(q,q̇)ξ` from scratch |
+| 🔬 **Symmetry** | Time-reversal, parity, rotation & Galilean tests eliminate forbidden terms |
+| ✂️ **Sparsify** | Best-subset selection (≤ 3 terms) with parsimony penalty |
+| 📏 **Calibrate** | Re-express in tracked coordinates → equation in physical units |
+| ✅ **Verify** | Bootstrap CI, conservation laws, 30%-holdout forecast, identifiability |
+
+---
+
+## 🏆 Benchmark Results
+
+> CPU · "Quick" effort · simulated videos with **known ground truth**
+
+| System | Recovered Equation | Coefficient Error |
+|:-------|:-------------------|:-----------------:|
+| 🔵 Pendulum | `θ̈ = −9.80 sin θ` | **0.10 %** |
+| 🔵 Pendulum 130° | `θ̈ = −9.78 sin θ` | 0.28 % |
+| 🟢 Spring | `ẍ = −3.98 x` | 0.43 % |
+| 🟡 Damped Spring | `ẍ = −3.997 x − 0.384 ẋ` | 2.1 % |
+| 🟣 Orbit / Eccentric | `r̈ = −μ r/|r|³` (inverse-square) | **0.06 %** |
+| 🔴 Two Bodies | mutual inverse-square, Newton's 3rd law | 3.1 % |
+
+> All seven systems recover the **exact terms** of the true law. Pixel noise up to σ = 50/255 leaves the pendulum exact.
+
+---
+
+## 🚀 Quick Start
+
+> You need **Python 3.10+** and ~2 GB free disk. No GPU required.
 
 ### Windows
-1. Install Python from python.org (tick "Add python.exe to PATH").
-2. Unzip the project, open the folder, double-click **run.bat**.
-   The first start creates a private environment and installs the packages (3 to 6 minutes). Later starts take seconds.
-3. Your browser opens at http://127.0.0.1:8000. If it does not, open that address yourself.
+```bat
+1. Install Python from python.org  (tick "Add python.exe to PATH")
+2. Unzip the project, open the folder
+3. Double-click  run.bat
+```
+*First launch installs packages (3–6 min). Later starts take seconds. Browser opens at http://127.0.0.1:8000*
 
 ### macOS / Linux
 ```bash
 cd physlaw_app
-chmod +x run.sh
-./run.sh
+chmod +x run.sh && ./run.sh
 ```
 
-### Manual install (any system)
+### Manual (any system)
 ```bash
 python -m venv .venv
-# Windows:  .venv\Scripts\activate        macOS/Linux:  source .venv/bin/activate
+# Windows:   .venv\Scripts\activate
+# Mac/Linux: source .venv/bin/activate
+
 pip install -r requirements.txt
 python server.py
 ```
-Options: `python server.py --port 8080 --threads 4 --no-browser`
 
-Stop the program with Ctrl+C in the terminal.
+**Options:** `python server.py --port 8080 --threads 4 --no-browser`  
+**Stop:** `Ctrl+C` in terminal
 
-## 2. Using the app
+---
 
-1. **New analysis.** Drop a video onto the page, or press "Analyse this video" under one of the seven built-in demos.
-2. Wait. Training on your video takes about 2 minutes (Quick), 4 minutes (Standard) or 9 minutes (Thorough) on a normal laptop CPU. A progress bar shows each stage.
-3. Read the result page:
-   * **Equation** — the discovered law, typeset, found two independent ways (neural network on the pixels, and classical sparse regression on tracked positions) with 95% bootstrap intervals.
-   * **Physical laws** — the named law and its numbers: pendulum g/L, period and amplitude correction; Hooke's law and ω; damping rate and quality factor; inverse-square strength μ and Kepler period; Newton's third law and the mass ratio of two bodies.
-   * **Symmetry and conservation** — time reversal, mirror, translation, rotation and Galilean-boost tests; energy, angular momentum and momentum along the observed and the predicted motion.
-   * **Prediction** — the law is fitted on the first 70% of the video and must predict the remaining 30% from one starting state; compared with constant-velocity and polynomial baselines. Pixel-level video prediction (SSIM, PSNR) is reported too.
-   * **Identifiability** — mutual coherence and the Donoho–Elad uniqueness bound, bootstrap term-selection frequencies, how well the learned latent variables match tracked motion.
-   * **Sandbox** — change the starting position and velocity and integrate the discovered law (extrapolation to motion not in the video).
-   * **Details** — how the video was processed, tracking overlay, raw terms.
-4. **Download report** saves the whole analysis as one HTML file with the figures embedded.
-5. **History** lists earlier analyses. **Benchmarks** shows measured results on simulated videos with known ground truth.
-
-### Filming your own video
-* Fixed camera (tripod or a phone leaning on something), steady lighting, plain background.
-* One or two objects with a clear colour or brightness difference from the background. Nothing else should move.
-* 5 to 40 seconds, at least one full swing or orbit. 24 to 60 fps is fine.
-* Pendulum: keep the pivot inside the frame (or at least the arc).
-* To get real units, measure something in the scene, divide by its length in pixels in the *original* video, and enter metres per pixel under Options. Without it, only scale-free quantities (g/L, ω, damping, mass ratio) are meaningful.
-
-## 3. What is inside
+## 🖥️ Using the App
 
 ```
-server.py             web server (FastAPI) + job queue
-physlaw/ingest.py     video decoding, object tracking, motion classification
-physlaw/core.py       neural model: object encoders, spatial-broadcast decoder, differentiable
-                      latent dynamics with a sparse symbolic library, training, evaluation
-physlaw/analysis.py   calibration to physical units, structure selection (symmetry ladder, force centre),
-                      classical sparse regression + bootstrap, rollouts, figures
-physlaw/physics.py    named laws, symmetry residual tests, conservation analysis
-physlaw/symbolic.py   typeset equations and the integrable symbolic law
-physlaw/pipeline.py   the end-to-end job
-physlaw/report.py     HTML report
-web/                  front end
-scripts/              run_benchmarks.py (regenerates benchmarks.json), train_pretrained.py
-demo_videos/          seven simulated demo videos
-tests/                quick tests: python -m pytest -q
+1. 📂  Drop a video or click "Analyse" on one of the 7 built-in demos
+2. ⏳  Wait: ~2 min (Quick) / ~4 min (Standard) / ~9 min (Thorough) on CPU
+3. 📊  Explore the results across six tabs
 ```
 
-### Method in one page
-1. **Perception.** One encoder per object (CNN + spatial soft-argmax) maps a 32×32 object image to a few latent numbers; a decoder redraws the frame.
-2. **Dynamics.** The latent obeys q̈ = Θ(q, q̇)ξ, with Θ a library of candidate terms (powers, sin/cos, central 1/rⁿ and pairwise 1/rⁿ forces) and ξ sparse. A differentiable Runge–Kutta integrator must reproduce the next frames.
-3. **Symmetry.** Time reversal, parity, translation, rotation and Galilean invariance remove forbidden terms. For an unlabelled video the program chooses the most restrictive hypothesis that explains the tracked motion within a tolerance (a "symmetry ladder").
-4. **Sparsity.** Exhaustive best-subset selection (at most three terms per equation) with a parsimony penalty.
-5. **Calibration.** A latent variable has arbitrary scale and offset, so the learned field is re-expressed in tracked coordinates (tracking is never used for training), which gives an equation in physical units.
-6. **Verification.** Independent classical regression on tracked positions with block-bootstrap intervals; symmetry residuals; conservation laws; held-out forecast; identifiability bound.
+### Result Tabs at a Glance
 
-### Optional: pretrained models
-No pretrained models are shipped; every video is analysed by training on it (the benchmarks above use this path). `colab/` holds the Colab notebook; it writes `physlaw_bundle.zip`. Put the `.pt` files from its `models/` folder into this project's `models/` folder, then restart the app. In Automatic mode the app tries each pretrained model first (only for videos with a 0.1 s frame step shot like the built-in demos) and falls back to training on the uploaded video.
+| Tab | What You See |
+|-----|-------------|
+| 📐 **Equation** | Discovered law (typeset) found two independent ways + 95% bootstrap intervals |
+| 🔭 **Physical Laws** | Named law, g/L, period, Hooke's ω, damping Q-factor, Kepler μ, mass ratio |
+| 🔄 **Symmetry & Conservation** | 5 symmetry tests · energy, angular & linear momentum |
+| 🎯 **Prediction** | 70/30 train-test split · pixel-level SSIM & PSNR |
+| 📊 **Identifiability** | Mutual coherence · Donoho–Elad uniqueness · bootstrap term frequencies |
+| 🧪 **Sandbox** | Change initial conditions → integrate the discovered law live |
 
-## 4. Measured results (Benchmarks tab, `benchmarks.json`)
+**Download Report** → single self-contained HTML file with all figures embedded.
 
-Simulated videos with known ground truth, CPU, "Quick" effort:
+---
 
-| System | Recovered equation | Coefficient error |
-|---|---|---|
-| Pendulum | θ̈ = −9.80 sin θ | 0.10% |
-| Pendulum, 130° swing | θ̈ = −9.78 sin θ | 0.28% |
-| Spring | ẍ = −3.98 x | 0.43% |
-| Damped spring | ẍ = −3.997 x − 0.384 ẋ | 2.1% |
-| Orbit / eccentric orbit | inverse-square, r̈ = −μ r/|r|³ | 0.06% |
-| Two bodies | mutual inverse-square, opposite signs (Newton's third law) | 3.1% |
+## 📹 Tips for Filming Your Own Video
 
-* All seven recover the exact terms of the true law; the pendulum stays exact with pixel noise up to σ = 50/255.
-* A phone-style clip (640×480, 25 fps, cluttered background, in `sample_uploads/`) gives g/L = 8.18 against a true 8.175.
-* Extrapolation: trained on a near-circular orbit, the law predicts an eccentric orbit with 0.0006 relative error, a black-box network 2.4. Trained on a small pendulum swing the law cannot tell sin θ from θ (−9.6 θ) and fails on a large swing, like the black box; the Identifiability tab warns about exactly this.
-* On held-out frames of the same video a black-box network on tracked positions is often as accurate as the law (pendulum 0.0020 vs 0.0016) or better. The law's gain is the interpretable equation and extrapolation to new states.
-* The network read directly from pixels sometimes gives rougher coefficients than the tracking-based fit (for example on the 130° swing); the headline equation is therefore the tracking-based, bootstrap-checked one and both are shown.
+```
+✅  Fixed camera (tripod or phone leaning on something)
+✅  Steady lighting, plain background
+✅  One or two objects with clear colour/brightness contrast
+✅  5–40 seconds · at least one full swing or orbit
+✅  24–60 fps works fine
+⚠️  For real units: measure a known length in scene, enter metres/pixel under Options
+```
 
-## 5. Honest limits
+---
 
-* Designed for a fixed camera and one or two visible bodies. Clutter, moving cameras, large perspective changes and occlusion degrade tracking, and the equation can be no better than the tracked positions.
-* The library covers polynomial, trigonometric and 1/rⁿ central or pairwise terms. A force outside that family is approximated by the closest terms, and the Prediction tab shows how well that works.
-* Masses are identifiable only as ratios; lengths need a scale; the pendulum angle is measured from the downward image vertical.
-* Short or nearly circular motions make different laws look alike. The Identifiability tab says when that happens.
-* Training runs on CPU, so the network is small. Results from "Quick" can be rougher than "Thorough"; the classical cross-check does not depend on the network.
+## 🗂️ Project Structure
 
-## 6. Troubleshooting
-* *"No moving object found"* — the camera moved, or the object is too similar to the background.
-* *Wrong number of objects* — pick 1 or 2 under Options.
-* *Install fails on `torch`* — install the CPU build from pytorch.org following their selector, then `pip install -r requirements.txt` again.
-* *Page does not load* — check the terminal for errors; try `python server.py --port 8080`.
-* *Slow* — close other programs; use `--threads` equal to your CPU cores.
+```
+physlaw_app/
+│
+├── 📄 server.py              # FastAPI server + job queue
+│
+├── 📦 physlaw/
+│   ├── ingest.py             # video decoding, tracking, motion classification
+│   ├── core.py               # neural model: encoders, decoder, sparse library, training
+│   ├── analysis.py           # calibration, sparse regression, bootstrap, figures
+│   ├── physics.py            # named laws, symmetry residuals, conservation
+│   ├── symbolic.py           # equation typesetting + integrable symbolic law
+│   ├── pipeline.py           # end-to-end job orchestration
+│   └── report.py             # HTML report generator
+│
+├── 🌐 web/                   # Frontend (HTML + CSS + JS)
+├── 🎬 demo_videos/           # 7 simulated demo videos
+├── 📓 colab/                 # Google Colab notebook (pretrained model training)
+├── 🧪 tests/                 # Unit tests
+├── 📜 scripts/               # run_benchmarks.py · train_pretrained.py
+├── 📊 benchmarks.json        # Measured benchmark results
+└── 🚀 run.bat / run.sh       # One-click launchers
+```
 
-## 7. Tests and benchmarks
+---
+
+## 🔬 Method (One Page)
+
+```
+1. PERCEPTION   CNN encoder × object  →  latent (position + derivatives)
+                Spatial soft-argmax keeps gradients flowing
+2. DYNAMICS     q̈ = Θ(q, q̇) ξ   where Θ = {powers, sin/cos, 1/rⁿ, pairwise 1/rⁿ}
+                Differentiable RK4 must reproduce the next frame
+3. SYMMETRY     Ladder: time-reversal → parity → translation → rotation → Galilean
+                Removes forbidden terms before fitting
+4. SPARSITY     Exhaustive best-subset (≤ 3 terms) + parsimony penalty
+5. CALIBRATION  Re-express latents in tracked coordinates → physical units
+6. VERIFICATION Independent classical SINDy on tracked positions · bootstrap CIs
+                Conservation laws · held-out forecast · identifiability bound
+```
+
+---
+
+## ⚙️ Optional: Pretrained Models
+
+No pretrained weights are shipped — every video trains from scratch (benchmarks above use this path).  
+The `colab/` notebook trains models and writes `physlaw_bundle.zip`.
+
+```
+1. Run the Colab notebook → download physlaw_bundle.zip
+2. Copy the .pt files into  models/
+3. Restart the app
+```
+In **Automatic** mode the app tries each pretrained model first (only for videos matching demo parameters) and falls back to training otherwise.
+
+---
+
+## 🧪 Tests & Benchmarks
+
 ```bash
-python -m pytest -q                       # about 10 seconds
-python scripts/run_benchmarks.py          # regenerates benchmarks.json (about 30 minutes on CPU)
+# Quick unit tests (~10 seconds)
+python -m pytest -q
+
+# Full benchmark regeneration (~30 minutes on CPU)
+python scripts/run_benchmarks.py
 ```
-#   P h y s L a w s  
- 
+
+---
+
+## ⚠️ Honest Limits
+
+| Limitation | Detail |
+|-----------|--------|
+| 📷 Fixed camera only | Moving cameras, occlusion and clutter degrade tracking |
+| 📚 Fixed library | Polynomial · trigonometric · 1/rⁿ terms only — exotic forces get approximated |
+| ⚖️ Scale-free | Masses as ratios only; lengths need a pixel-per-metre scale |
+| 🔁 Short motions | Near-circular orbits / tiny swings make different laws look alike — Identifiability tab warns you |
+| 🐢 CPU training | Network is small by design; "Thorough" gives cleaner results than "Quick" |
+
+---
+
+## 🛠️ Troubleshooting
+
+| Symptom | Fix |
+|---------|-----|
+| *"No moving object found"* | Camera moved, or object blends into background |
+| *Wrong number of objects* | Set 1 or 2 under Options |
+| *Install fails on `torch`* | Install CPU build from pytorch.org, then `pip install -r requirements.txt` |
+| *Page doesn't load* | Check terminal; try `python server.py --port 8080` |
+| *Too slow* | Close other programs; set `--threads` = your CPU core count |
+
+---
+
+<div align="center">
+
+*CSA4707 Deep Learning — Project: Discovering Interpretable Physical Laws from Raw Video*  
+*Symmetry-Constrained Neural Discovery of Governing Equations for Multi-Object Dynamics*
+
+<br/>
+
+**[⭐ Star this repo](https://github.com/HemanthKumar9512/PhysLaws)** if you find it useful!
+
+</div>
