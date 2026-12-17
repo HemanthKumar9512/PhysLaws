@@ -17,12 +17,28 @@ app = FastAPI(title='Physical laws from video')
 pool = ThreadPoolExecutor(max_workers=1)
 JOBS = {}
 LOCK = threading.Lock()
+# Optional limits for small cloud instances (unset locally = no limit)
+MAX_UPLOAD_MB = float(os.environ.get('PHYSLAW_MAX_UPLOAD_MB', 0))
+EFFORTS = ['quick', 'standard', 'thorough']
+MAX_EFFORT = os.environ.get('PHYSLAW_MAX_EFFORT', 'thorough')
+MAX_EFFORT = MAX_EFFORT if MAX_EFFORT in EFFORTS else 'thorough'
+# Showcase mode (free hosting too small to train): demos are served from precomputed/ and uploads are disabled.
+SHOWCASE = os.environ.get('PHYSLAW_SHOWCASE', '') == '1'
+PRECOMP = os.path.join(ROOT, 'precomputed')
+REPO_URL = os.environ.get('PHYSLAW_REPO_URL', 'https://github.com/HemanthKumar9512/PhysLaws')
 
 
 def _job_dir(jid):
     if not jid.replace('-', '').isalnum():
         raise HTTPException(400, 'bad id')
+    if jid.startswith('demo-'):                      # precomputed demo result (read-only)
+        return os.path.join(PRECOMP, jid[5:])
     return os.path.join(JOBS_DIR, jid)
+
+
+def _precomputed(key):
+    p = os.path.join(PRECOMP, os.path.basename(key), 'job.json')
+    return json.load(open(p)) if os.path.exists(p) else None
 
 
 def _work(jid, path, opts):
@@ -44,28 +60,43 @@ def _work(jid, path, opts):
 @app.get('/api/status')
 def status():
     return dict(models=pipeline.available_models(), torch=torch.__version__, cuda=torch.cuda.is_available(),
+                showcase=SHOWCASE, repo=REPO_URL,
                 demos=[dict(key=k, title=d['title'], blurb=d['blurb'], system=d['system'], url=f'/demo_videos/{k}.mp4') for k, d in demos.DEMOS.items()
-                       if os.path.exists(os.path.join(ROOT, 'demo_videos', f'{k}.mp4'))])
+                       if os.path.exists(os.path.join(ROOT, 'demo_videos', f'{k}.mp4'))
+                       and (not SHOWCASE or os.path.exists(os.path.join(PRECOMP, k, 'job.json')))])
 
 
 @app.post('/api/jobs')
 async def create_job(file: UploadFile = File(None), demo: str = Form(''), mode: str = Form('auto'), effort: str = Form('standard'),
                      metres_per_pixel: float = Form(0), fps: float = Form(0), holdout: float = Form(0.3), n_objects: str = Form('auto')):
+    if SHOWCASE:
+        J = _precomputed(demo) if demo else None
+        if J is None:
+            raise HTTPException(403, f'This online showcase only shows the built-in demos. To analyse your own videos, run PhysLaws on your computer: {REPO_URL}')
+        return J
     jid = uuid.uuid4().hex[:12]
     d = _job_dir(jid); os.makedirs(d)
     if demo:
         src = os.path.join(ROOT, 'demo_videos', os.path.basename(demo) + '.mp4')
-        if not os.path.exists(src): raise HTTPException(404, 'unknown demo')
+        if not os.path.exists(src): shutil.rmtree(d, ignore_errors=True); raise HTTPException(404, 'unknown demo')
         path, name = os.path.join(d, 'input.mp4'), demo
         shutil.copy(src, path)
     elif file is not None:
         name = os.path.basename(file.filename or 'video')
         path = os.path.join(d, 'input' + (os.path.splitext(name)[1].lower() or '.mp4'))
+        size = 0
         with open(path, 'wb') as f:
             while chunk := await file.read(1 << 20):
+                size += len(chunk)
+                if MAX_UPLOAD_MB and size > MAX_UPLOAD_MB * (1 << 20):
+                    f.close(); shutil.rmtree(d, ignore_errors=True)
+                    raise HTTPException(413, f'Video is larger than {MAX_UPLOAD_MB:g} MB. Please upload a shorter clip.')
                 f.write(chunk)
     else:
+        shutil.rmtree(d, ignore_errors=True)
         raise HTTPException(400, 'Send a video file or choose a demo.')
+    if effort not in EFFORTS: effort = 'standard'
+    if EFFORTS.index(effort) > EFFORTS.index(MAX_EFFORT): effort = MAX_EFFORT
     opts = dict(mode=mode, effort=effort, metres_per_pixel=metres_per_pixel, fps=fps, holdout=min(max(holdout, 0), 0.5),
                 n_objects=n_objects if n_objects in ('1', '2') else 'auto')
     JOBS[jid] = dict(id=jid, name=name, state='queued', progress=0, message='Waiting for a free worker', created=time.time(), input=os.path.basename(path), options=opts)
@@ -75,6 +106,8 @@ async def create_job(file: UploadFile = File(None), demo: str = Form(''), mode: 
 
 @app.get('/api/jobs')
 def list_jobs():
+    if SHOWCASE:
+        return [J for k in demos.DEMOS if (J := _precomputed(k))]
     out = []
     for jid in sorted(os.listdir(JOBS_DIR), key=lambda j: -os.path.getmtime(os.path.join(JOBS_DIR, j))):
         if jid in JOBS: out.append({k: v for k, v in JOBS[jid].items() if k != 'cancel'})
@@ -104,7 +137,9 @@ def cancel(jid: str):
 
 @app.get('/api/jobs/{jid}/report.html')
 def get_report(jid: str):
-    return HTMLResponse(report.build(_job_dir(jid), JOBS.get(jid, {}).get('name', 'video')),
+    J = JOBS.get(jid) or (_precomputed(jid[5:]) if jid.startswith('demo-') else None) or {}
+    name = J.get('name', 'video')
+    return HTMLResponse(report.build(_job_dir(jid), name),
                         headers={'Content-Disposition': f'attachment; filename="physics_report_{jid}.html"'})
 
 

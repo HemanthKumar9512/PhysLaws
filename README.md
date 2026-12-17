@@ -89,6 +89,21 @@ python server.py
 
 ---
 
+## 🌍 Online Deployment (Render, free)
+
+The repo includes a `Dockerfile` and a `render.yaml` blueprint. On [Render](https://render.com): **New → Blueprint**, pick this repository, and click **Apply**.
+
+Render's free tier (512 MB RAM, 0.1 CPU) is too small to train the network, so the online version runs in **showcase mode** (`PHYSLAW_SHOWCASE=1`): the built-in demos open instantly from results stored in `precomputed/`, and uploading your own video is disabled. To refresh those results after changing the method, run `python scripts/build_showcase.py` and commit `precomputed/`. On an instance with 2 GB+ RAM, set `PHYSLAW_SHOWCASE=0` to enable the full app.
+
+| Environment variable | Effect |
+|---|---|
+| `PHYSLAW_SHOWCASE=1` | Serve precomputed demos only, disable uploads |
+| `PHYSLAW_MAX_EFFORT` | Highest training effort allowed (`quick` / `standard` / `thorough`) |
+| `PHYSLAW_MAX_UPLOAD_MB` | Reject larger uploads |
+| `THREADS` | PyTorch CPU threads |
+
+---
+
 ## 🖥️ Using the App
 
 ```

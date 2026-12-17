@@ -43,9 +43,15 @@ async function home() {
     el('label', {}, 'Fraction of the video held out for the prediction test', hold, el('small', {}, 'The law is fitted on the first part and must predict the rest. Use 0 to fit everything.')),
     el('label', {}, 'Frames per second (optional override)', fps));
   const demos = el('div', { class: 'grid three' }, STATUS.demos.map(d => el('div', { class: 'card demo' }, el('video', { src: d.url + '#t=0.8', muted: true, loop: true, playsinline: true, preload: 'metadata', onmouseenter: e => e.target.play(), onmouseleave: e => e.target.pause() }), el('div', {}, el('h3', {}, d.title), el('p', {}, d.blurb), el('button', { class: 'ghost', onclick: () => start(d.key) }, 'Analyse this video')))));
+  const left = STATUS.showcase
+    ? el('div', { class: 'card' }, el('h2', {}, 'Online showcase'),
+        el('p', { class: 'note' }, 'This free online version shows the results for the built-in videos below. Training a network on a new video needs more computing power than free hosting provides.'),
+        el('p', { class: 'note' }, 'To analyse your own videos, download PhysLaws and run it on your computer (one command, Windows, macOS or Linux).'),
+        el('div', { class: 'row mt' }, el('a', { href: STATUS.repo, target: '_blank', rel: 'noopener' }, el('button', {}, 'Get PhysLaws on GitHub'))))
+    : el('div', {}, drop, file, chosen, el('div', { class: 'row mt' }, go), opts);
   view.append(el('h1', {}, 'Upload a video. Get the equation of motion.'),
     el('p', { class: 'lead' }, 'The program watches the video, finds the variables that describe the motion, and writes the law as a short equation. It then tests that law against symmetry, conservation and prediction.'),
-    el('div', { class: 'grid two mt' }, el('div', {}, drop, file, chosen, el('div', { class: 'row mt' }, go), opts), el('div', { class: 'card' }, el('h2', {}, 'What you get'), el('ul', { class: 'note' }, ...[
+    el('div', { class: 'grid two mt' }, left, el('div', { class: 'card' }, el('h2', {}, 'What you get'), el('ul', { class: 'note' }, ...[
       'The governing equation, typeset, with a cross-check by classical regression and confidence intervals',
       'Named physical laws and the numbers inside them (g/L, spring constant, damping, orbit strength, mass ratio)',
       'Symmetry tests (time reversal, mirror, rotation, translation, boost) and conserved quantities',

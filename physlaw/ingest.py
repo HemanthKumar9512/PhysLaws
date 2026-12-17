@@ -8,45 +8,60 @@ NET_RES = 32
 
 # ------------------------------------------------------------------ decoding
 def read_video(path, max_side=256, target_dt=0.1, max_frames=360, fps_override=None):
-    """Returns dict(frames (T,H,W,3) uint8 RGB, fps, stride, dt, T_total, size)."""
-    frames, fps = [], None
-    cap = cv2.VideoCapture(path)
-    if cap.isOpened():
-        fps = cap.get(cv2.CAP_PROP_FPS)
+    """Returns dict(frames (T,H,W,3) uint8 RGB, fps, stride, dt, T_total, size).
+    Frames are time-strided and downscaled while decoding, so memory stays bounded by max_frames small frames
+    (important on low-memory hosts: decoding a full-resolution phone video first can need several GB)."""
+    def _fps(f):
+        if fps_override:
+            f = float(fps_override)
+        return f if f and np.isfinite(f) and 0 < f <= 1000 else 30.0
+
+    def _decode(it, fps):
+        stride = max(1, int(round(target_dt * fps)))
+        sel, n, size, s = [], 0, None, 1.0
+        for im in it:
+            if size is None:
+                H, W = im.shape[:2]
+                size, s = (W, H), min(1.0, max_side / max(H, W))
+            if n % stride == 0 and len(sel) < max_frames:
+                if s < 1.0:
+                    im = cv2.resize(im, (int(round(size[0] * s)), int(round(size[1] * s))), interpolation=cv2.INTER_AREA)
+                sel.append(im)
+            n += 1
+        return sel, n, size, s, stride
+
+    def _cv_frames(cap):
         while True:
             ok, im = cap.read()
             if not ok:
                 break
-            frames.append(cv2.cvtColor(im, cv2.COLOR_BGR2RGB))
-        cap.release()
-    if len(frames) < 10:                                  # fallback decoder (gif, odd codecs)
-        import imageio
-        frames = []
-        rd = imageio.get_reader(path)
-        meta = rd.get_meta_data()
-        fps = meta.get('fps', fps)
+            yield cv2.cvtColor(im, cv2.COLOR_BGR2RGB)
+
+    def _io_frames(rd):
         for im in rd:
             im = np.asarray(im)
             if im.ndim == 2:
                 im = np.stack([im] * 3, -1)
-            frames.append(im[..., :3])
+            yield im[..., :3]
+
+    sel, n = [], 0
+    cap = cv2.VideoCapture(path)
+    if cap.isOpened():
+        fps = _fps(cap.get(cv2.CAP_PROP_FPS))
+        sel, n, size, s, stride = _decode(_cv_frames(cap), fps)
+        cap.release()
+    if n < 10:                                            # fallback decoder (gif, odd codecs)
+        import imageio
+        rd = imageio.get_reader(path)
+        fps = _fps(rd.get_meta_data().get('fps'))
+        sel, n, size, s, stride = _decode(_io_frames(rd), fps)
         rd.close()
-    if len(frames) < 10:
+    if n < 10:
         raise ValueError('The video has fewer than 10 readable frames.')
-    if fps_override:
-        fps = float(fps_override)
-    if not fps or not np.isfinite(fps) or fps <= 0 or fps > 1000:
-        fps = 30.0
-    H, W = frames[0].shape[:2]
-    s = min(1.0, max_side / max(H, W))
-    if s < 1.0:
-        frames = [cv2.resize(f, (int(round(W * s)), int(round(H * s))), interpolation=cv2.INTER_AREA) for f in frames]
-    stride = max(1, int(round(target_dt * fps)))
-    sel = frames[::stride][:max_frames]
     if len(sel) < 12:
         raise ValueError(f'Only {len(sel)} usable frames after time-sampling ({fps:.1f} fps). Use a longer clip (>= 4 s).')
-    return dict(frames=np.stack(sel), fps=float(fps), stride=stride, dt=stride / fps, T_total=len(frames),
-                size=(W, H), scale_used=s)
+    return dict(frames=np.stack(sel), fps=float(fps), stride=stride, dt=stride / fps, T_total=n,
+                size=size, scale_used=s)
 
 
 # ------------------------------------------------------------------ tracking

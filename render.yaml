@@ -1,0 +1,20 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+services:
+  - type: web
+    name: physlaws
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /api/status
+    autoDeploy: true
+    envVars:
+      # Free tier (512 MB, 0.1 CPU) cannot train: serve precomputed demo results, disable uploads.
+      # On a paid instance (2 GB+ RAM), set this to "0" to enable the full app.
+      - key: PHYSLAW_SHOWCASE
+        value: "1"
+      - key: PHYSLAW_MAX_EFFORT
+        value: quick
+      - key: PHYSLAW_MAX_UPLOAD_MB
+        value: "50"
+      - key: THREADS
+        value: "1"
